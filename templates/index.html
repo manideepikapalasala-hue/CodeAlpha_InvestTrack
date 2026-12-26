@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvestTrack – Smart Stock Portfolio Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="brand-text">
+          <span class="brand-name">InvestTrack</span>
+          <span class="brand-sub">Smart Stock Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="dashboard">
+          <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="portfolio">
+          <i class="fa-solid fa-briefcase"></i><span>Portfolio</span>
+        </button>
+        <button class="nav-item" data-section="simulator">
+          <i class="fa-solid fa-wave-square"></i><span>Market Simulator</span>
+        </button>
+        <button class="nav-item" data-section="analytics">
+          <i class="fa-solid fa-chart-pie"></i><span>Analytics</span>
+        </button>
+        <button class="nav-item" data-section="transactions">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>Transactions</span>
+        </button>
+        <button class="nav-item" data-section="reports">
+          <i class="fa-solid fa-file-arrow-down"></i><span>Reports</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-section="help">
+          <i class="fa-solid fa-circle-question"></i><span>Help & Guide</span>
+        </button>
+        <button class="nav-item" data-section="about">
+          <i class="fa-solid fa-circle-info"></i><span>About Project</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sim-badge">
+          <i class="fa-solid fa-flask"></i>
+          <div>
+            <strong>Educational Simulator</strong>
+            <small>All prices are simulated</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Overview of your simulated Indian stock portfolio</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="pill-simulated"><span class="dot-live"></span> SIMULATED DATA</span>
+          <button class="btn btn-emerald btn-sm" id="btnSimulateTop">
+            <i class="fa-solid fa-rotate"></i><span>Simulate Market</span>
+          </button>
+          <button class="btn btn-outline btn-sm" id="btnDemoTop" title="Load Demo Portfolio">
+            <i class="fa-solid fa-wand-magic-sparkles"></i><span>Demo Data</span>
+          </button>
+          <button class="icon-btn" id="btnFullscreen" title="Toggle Full Screen" aria-label="Fullscreen">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button class="icon-btn" id="btnTheme" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <main class="content">
+        <!-- DASHBOARD SECTION -->
+        <section class="section active" id="section-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Invested</span>
+                <div class="kpi-icon navy"><i class="fa-solid fa-wallet"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiInvested">₹0.00</div>
+              <div class="kpi-foot">Cost basis across holdings</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Current Portfolio Value</span>
+                <div class="kpi-icon emerald"><i class="fa-solid fa-sack-dollar"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiCurrent">₹0.00</div>
+              <div class="kpi-foot">At simulated market prices</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Profit / Loss</span>
+                <div class="kpi-icon" id="kpiPnlIcon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiPnl">₹0.00</div>
+              <div class="kpi-foot" id="kpiPnlFoot">Net unrealized P&amp;L</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Overall Return %</span>
+                <div class="kpi-icon blue"><i class="fa-solid fa-percent"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiReturn">0.00%</div>
+              <div class="kpi-foot" id="kpiHoldingsFoot">0 stock holdings</div>
+            </div>
+          </div>
+
+          <div class="dashboard-actions-banner">
+            <div>
+              <h3>Quick Portfolio Controls</h3>
+              <p>Add stocks manually, simulate market movements, or load a sample portfolio for demonstration.</p>
+            </div>
+            <div class="banner-btns">
+              <button class="btn btn-navy" id="btnQuickAdd"><i class="fa-solid fa-plus"></i> Add Stock</button>
+              <button class="btn btn-emerald" id="btnQuickDemo"><i class="fa-solid fa-bolt"></i> Load Demo Portfolio</button>
+              <button class="btn btn-danger-outline" id="btnQuickReset"><i class="fa-solid fa-trash-can"></i> Reset</button>
+            </div>
+          </div>
+
+          <div class="charts-row">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Portfolio Allocation</h3>
+                <span class="badge-soft">By Current Value</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="dashAllocationChart"></canvas>
+                <div class="empty-chart" id="dashAllocEmpty">
+                  <i class="fa-solid fa-chart-pie"></i>
+                  <p>Add stocks or load demo data to view allocation.</p>
+                </div>
+              </div>
+            </div>
+            <div class="card chart-card wide">
+              <div class="card-header">
+                <h3>Invested vs Current Value</h3>
+                <span class="badge-soft">Simulated INR (₹)</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="dashCompareChart"></canvas>
+                <div class="empty-chart" id="dashCompEmpty">
+                  <i class="fa-solid fa-chart-column"></i>
+                  <p>No holdings to compare yet.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Top Holdings Snapshot</h3>
+              <button class="btn btn-outline btn-sm" data-goto="portfolio">View All <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Stock</th>
+                    <th>Qty</th>
+                    <th>Buy Price</th>
+                    <th>Current (Sim.)</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>P&amp;L</th>
+                    <th>Return %</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardTableBody">
+                  <tr><td colspan="8" class="empty-cell">No holdings yet. Add a stock or click <strong>Demo Data</strong>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PORTFOLIO MANAGEMENT SECTION -->
+        <section class="section" id="section-portfolio">
+          <div class="card">
+            <div class="card-header">
+              <h3>Manage Stock Holdings</h3>
+              <button class="btn btn-emerald" id="btnOpenAddModal"><i class="fa-solid fa-plus"></i> Add New Stock</button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="portfolioSearch" placeholder="Search by symbol or name..." />
+              </div>
+              <select id="portfolioFilter" class="select-input">
+                <option value="all">All Holdings</option>
+                <option value="profit">Profitable Only</option>
+                <option value="loss">Loss Only</option>
+              </select>
+              <select id="portfolioSort" class="select-input">
+                <option value="updated">Sort: Recently Updated</option>
+                <option value="pnl_desc">Sort: Highest Profit</option>
+                <option value="pnl_asc">Sort: Highest Loss</option>
+                <option value="value_desc">Sort: Highest Value</option>
+                <option value="return_desc">Sort: Highest Return %</option>
+                <option value="name_asc">Sort: Name (A–Z)</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Stock / Symbol</th>
+                    <th>Sector</th>
+                    <th>Qty</th>
+                    <th>Buy Price</th>
+                    <th>Sim. Price</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>P&amp;L</th>
+                    <th>Return %</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolioTableBody">
+                  <tr><td colspan="10" class="empty-cell">Your portfolio is empty. Add your first stock!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MARKET SIMULATOR SECTION -->
+        <section class="section" id="section-simulator">
+          <div class="card simulator-banner">
+            <div>
+              <h3><i class="fa-solid fa-wave-square"></i> Indian Stock Market Simulator</h3>
+              <p>Prices below are <strong>simulated educational data</strong> generated from a Python dictionary. Click the button to simulate a realistic market tick and automatically recalculate your portfolio.</p>
+            </div>
+            <div class="sim-controls">
+              <button class="btn btn-emerald" id="btnSimulateMarket"><i class="fa-solid fa-bolt"></i> Simulate Market Changes</button>
+              <span class="sim-time" id="lastSimulatedTime">Ready to simulate</span>
+            </div>
+          </div>
+          <div class="market-grid" id="marketGrid"></div>
+        </section>
+
+        <!-- ANALYTICS SECTION -->
+        <section class="section" id="section-analytics">
+          <div class="charts-row">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Portfolio Allocation</h3>
+                <span class="badge-soft">Doughnut Chart</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="analyticsAllocChart"></canvas>
+                <div class="empty-chart" id="analyticsAllocEmpty">
+                  <i class="fa-solid fa-chart-pie"></i>
+                  <p>No data available.</p>
+                </div>
+              </div>
+            </div>
+            <div class="card chart-card wide">
+              <div class="card-header">
+                <h3>Investment vs Current Value</h3>
+                <span class="badge-soft">Bar Chart</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="analyticsCompareChart"></canvas>
+                <div class="empty-chart" id="analyticsCompEmpty">
+                  <i class="fa-solid fa-chart-column"></i>
+                  <p>No data available.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card chart-card full-width">
+            <div class="card-header">
+              <h3>Profit &amp; Loss by Stock (₹)</h3>
+              <span class="badge-soft">Green = Profit | Red = Loss</span>
+            </div>
+            <div class="chart-wrap tall">
+              <canvas id="analyticsPnlChart"></canvas>
+              <div class="empty-chart" id="analyticsPnlEmpty">
+                <i class="fa-solid fa-chart-bar"></i>
+                <p>No data available.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSACTIONS SECTION -->
+        <section class="section" id="section-transactions">
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaction History</h3>
+              <span class="badge-soft" id="txCountBadge">0 records</span>
+            </div>
+            <div class="toolbar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="txSearch" placeholder="Search symbol, name, or details..." />
+              </div>
+              <select id="txFilter" class="select-input">
+                <option value="all">All Actions</option>
+                <option value="ADD">Added</option>
+                <option value="EDIT">Edited</option>
+                <option value="DELETE">Deleted</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Action</th>
+                    <th>Stock</th>
+                    <th>Qty</th>
+                    <th>Price (₹)</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody">
+                  <tr><td colspan="6" class="empty-cell">No transactions recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS SECTION -->
+        <section class="section" id="section-reports">
+          <div class="card report-actions-card">
+            <div>
+              <h3>Export &amp; Print Portfolio Reports</h3>
+              <p>Download your latest calculated portfolio report or print a clean summary.</p>
+            </div>
+            <div class="banner-btns">
+              <a href="/api/report/csv" class="btn btn-emerald"><i class="fa-solid fa-file-csv"></i> Download CSV</a>
+              <a href="/api/report/txt" class="btn btn-navy"><i class="fa-solid fa-file-lines"></i> Download TXT</a>
+              <button class="btn btn-outline" id="btnPrintReport"><i class="fa-solid fa-print"></i> Print Summary</button>
+            </div>
+          </div>
+
+          <div class="card printable-area" id="printableReport">
+            <div class="report-header">
+              <h2>InvestTrack – Portfolio Summary Report</h2>
+              <p>CodeAlpha Python Programming Internship | Task 2: Stock Portfolio Tracker</p>
+              <span class="pill-simulated small">EDUCATIONAL SIMULATOR • SIMULATED DATA</span>
+            </div>
+            <div class="report-summary-grid">
+              <div><span>Total Invested</span><strong id="repInvested">₹0.00</strong></div>
+              <div><span>Current Value</span><strong id="repCurrent">₹0.00</strong></div>
+              <div><span>Total Profit / Loss</span><strong id="repPnl">₹0.00</strong></div>
+              <div><span>Overall Return</span><strong id="repReturn">0.00%</strong></div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Stock Name</th>
+                    <th>Qty</th>
+                    <th>Buy Price</th>
+                    <th>Sim. Price</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>P&amp;L</th>
+                    <th>Return %</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                  <tr><td colspan="9" class="empty-cell">No holdings to report.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HELP SECTION -->
+        <section class="section" id="section-help">
+          <div class="card guide-card">
+            <h3><i class="fa-solid fa-circle-question"></i> Help &amp; How to Use InvestTrack</h3>
+            <div class="guide-grid">
+              <div class="guide-step">
+                <span class="step-num">1</span>
+                <h4>Add Stock Holdings</h4>
+                <p>Go to <strong>Portfolio</strong> or click <strong>Add Stock</strong> on the Dashboard. Select an Indian stock (e.g., Reliance, TCS, Infosys), enter quantity and purchase price in ₹.</p>
+              </div>
+              <div class="guide-step">
+                <span class="step-num">2</span>
+                <h4>Simulate Market Prices</h4>
+                <p>Click <strong>Simulate Market</strong> in the top bar or in the <strong>Market Simulator</strong> tab. Prices update randomly to mimic market movements and recalculate your P&amp;L instantly.</p>
+              </div>
+              <div class="guide-step">
+                <span class="step-num">3</span>
+                <h4>Analyze with Charts</h4>
+                <p>Visit the <strong>Analytics</strong> tab for interactive Doughnut, Investment vs Current Value, and Profit &amp; Loss charts powered by Chart.js.</p>
+              </div>
+              <div class="guide-step">
+                <span class="step-num">4</span>
+                <h4>Track &amp; Export Reports</h4>
+                <p>Every addition, edit, and deletion is logged in <strong>Transactions</strong>. Export your full portfolio summary in <strong>CSV</strong>, <strong>TXT</strong>, or print directly from <strong>Reports</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section class="section" id="section-about">
+          <div class="card about-card">
+            <div class="about-hero">
+              <div class="brand-icon large"><i class="fa-solid fa-chart-line"></i></div>
+              <div>
+                <h2>InvestTrack – Smart Stock Portfolio Manager</h2>
+                <p>CodeAlpha Python Programming Internship • Task 2: Stock Portfolio Tracker</p>
+              </div>
+            </div>
+            <div class="about-grid">
+              <div class="about-box">
+                <h4><i class="fa-solid fa-layer-group"></i> Tech Stack</h4>
+                <ul>
+                  <li><strong>Backend:</strong> Python Flask (all calculations in Python)</li>
+                  <li><strong>Database:</strong> SQLite (persistent local storage)</li>
+                  <li><strong>Frontend:</strong> HTML5, CSS3, Vanilla JavaScript</li>
+                  <li><strong>Charts:</strong> Chart.js 4.4</li>
+                </ul>
+              </div>
+              <div class="about-box">
+                <h4><i class="fa-solid fa-shield-halved"></i> Educational Disclaimer</h4>
+                <p>InvestTrack is strictly an <strong>educational stock portfolio simulator</strong> built for learning purposes. All stock prices are <strong>simulated data</strong> stored in a Python dictionary. It does <strong>not</strong> use paid APIs, real money, trading accounts, or execute actual stock purchases.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Holding Modal -->
+  <div class="modal-backdrop" id="holdingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Stock Holding</h3>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="holdingForm">
+        <input type="hidden" id="editHoldingId" />
+        <div class="form-group">
+          <label for="stockSelect">Select Stock (Indian Market – Simulated)</label>
+          <select id="stockSelect" required></select>
+          <small class="hint" id="selectedStockHint">Simulated price will appear here.</small>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="stockQty">Quantity (Shares)</label>
+            <input type="number" id="stockQty" min="0.0001" step="any" placeholder="e.g. 10" required />
+          </div>
+          <div class="form-group">
+            <label for="stockBuyPrice">Purchase Price (₹)</label>
+            <input type="number" id="stockBuyPrice" min="0.01" step="0.01" placeholder="e.g. 2800.00" required />
+          </div>
+        </div>
+        <div class="calc-preview" id="calcPreview">
+          <span>Estimated Investment: <strong id="previewInvested">₹0.00</strong></span>
+          <span>Est. Current Value: <strong id="previewCurrent">₹0.00</strong></span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-emerald" id="saveHoldingBtn"><i class="fa-solid fa-check"></i> Save Holding</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal small-modal">
+      <div class="modal-header">
+        <h3>Reset Portfolio?</h3>
+        <button class="icon-btn" id="closeResetModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="modal-body-text">This will permanently delete all stock holdings, clear transaction history, and restore simulated market prices to their defaults.</p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelResetBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmResetBtn"><i class="fa-solid fa-trash-can"></i> Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=2"></script>
+</body>
+</html>
